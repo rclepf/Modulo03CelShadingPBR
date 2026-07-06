@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 3: Estilização e Realismo (Shaders)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-main: #0a0a0f;
+            --bg-card: #14151f;
+            --bg-inner: #1a1c29;
+            --text-primary: #b0b7c6;
+            --text-light: #ffffff;
+            --accent-hand: #f5a623;
+            --accent-toon: #00d2ff;
+            --accent-pbr: #b15eff;
+            --border-color: #2a2d3e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+
+        /* Hero Section */
+        header {
+            background: linear-gradient(135deg, #14151f 0%, #0a0a0f 100%);
+            padding: 80px 20px;
+            text-align: center;
+            border-bottom: 4px solid var(--accent-toon);
+            position: relative;
+        }
+
+        .uc-badge {
+            font-size: 0.8rem;
+            background-color: #2a2d3e;
+            color: var(--text-light);
+            padding: 6px 16px;
+            display: inline-block;
+            margin-bottom: 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        header h1 {
+            color: var(--text-light);
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+        }
+
+        header p {
+            max-width: 750px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+            color: #7e879a;
+        }
+
+        /* Main Content */
+        main {
+            max-width: 1100px;
+            margin: 40px auto 0 auto;
+            padding: 0 20px;
+        }
+
+        section {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 60px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            border-left: 6px solid #fff;
+        }
+
+        #hand-drawn { border-left-color: var(--accent-hand); }
+        #cel-shading { border-left-color: var(--accent-toon); }
+        #pbr { border-left-color: var(--accent-pbr); }
+
+        h2 {
+            font-size: 1.8rem;
+            color: var(--text-light);
+            margin-bottom: 20px;
+            font-weight: 800;
+        }
+
+        p.intro-text {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            color: #dee2ec;
+            text-align: justify;
+        }
+
+        /* Deep Dive Theoretical Content */
+        .theory-block {
+            background-color: var(--bg-inner);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 35px;
+        }
+
+        .theory-block h3 {
+            color: var(--text-light);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+
+        .theory-block h3::before {
+            content: "■";
+            margin-right: 10px;
+            font-size: 0.9rem;
+        }
+        #hand-drawn .theory-block h3::before { color: var(--accent-hand); }
+        #cel-shading .theory-block h3::before { color: var(--accent-toon); }
+        #pbr .theory-block h3::before { color: var(--accent-pbr); }
+
+        .theory-block p {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            text-align: justify;
+            color: #a0a8b9;
+        }
+
+        .theory-block ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+            color: #a0a8b9;
+        }
+
+        .theory-block li {
+            margin-bottom: 8px;
+        }
+
+        /* Game References Gallery */
+        .gallery-title {
+            margin: 40px 0 20px 0;
+            color: var(--text-light);
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .game-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .game-card {
+            background-color: var(--bg-inner);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            border-color: #555b77;
+        }
+
+        .game-thumb {
+            height: 180px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: #1a1c29;
+            position: relative;
+        }
+
+        /* Mapeamento das imagens locais */
+        .thumb-hd-1 { background-image: url('Cuphead.jpeg'); }
+        .thumb-hd-2 { background-image: url('HollowKnight.jpeg'); }
+        
+        .thumb-cs-1 { background-image: url('Hi-FiRush.jpeg'); }
+        .thumb-cs-2 { background-image: url('Zelda.jpeg'); }
+        
+        .thumb-pbr-1 { background-image: url('Cyberpunk.jpeg'); }
+        .thumb-pbr-2 { background-image: url('RedDead2.jpeg'); }
+
+        .game-info {
+            padding: 20px;
+            flex-grow: 1;
+        }
+
+        .game-info h4 {
+            color: var(--text-light);
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .game-info p {
+            font-size: 0.95rem;
+            color: #8e96a7;
+            line-height: 1.5;
+            text-align: justify;
+        }
+
+        footer {
+            text-align: center;
+            color: #62697a;
+            font-size: 0.85rem;
+            margin-top: 60px;
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 768px) {
+            header h1 { font-size: 1.8rem; }
+            section { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="uc-badge">ANÁLISE DE ESTILOS VISUAIS</div>
+        <h1>Módulo 3: Estilização e Realismo</h1>
+        <p>Entenda como Shaders, simulações físicas de luz e técnicas de animação tradicional definem a identidade visual e o acabamento final de um jogo digital.</p>
+    </header>
+
+    <main>
+        
+        <section id="hand-drawn">
+            <h2>1. Estilo Hand-Drawn (2D Tradicional)</h2>
+            <p class="intro-text">O estilo Hand-Drawn resgata as raízes da animação clássica de estúdios cinematográficos e as transporta para a interatividade dos jogos. Ao invés de modelos 3D ou pixel art em grade, cada frame de movimento é desenhado e pintado digitalmente (ou no papel) com altíssima resolução geométrica.</p>
+            
+            <div class="theory-block">
+                <h3>Fundamentação Teórica e Pipeline de Arte</h3>
+                <p>Nesta estética, o desafio não está na limitação do hardware, mas sim no volume hercúleo de trabalho humano. A integração de artes desenhadas à mão exige motores gráficos capazes de gerenciar centenas de texturas em altíssima resolução perfeitamente sincronizadas com a lógica de programação.</p>
+                <ul>
+                    <li><strong>Animação Frame a Frame (Tradicional):</strong> O artista desenha entre 12 a 24 imagens diferentes para representar um único segundo de ação. Isso gera uma fluidez orgânica e imperfeita que os computadores têm dificuldade em replicar automaticamente.</li>
+                    <li><strong>Rigging 2D (Animação Esqueletal):</strong> Uma alternativa moderna onde os desenhos são "recortados" em pedaços (cabeça, braços, pernas) e conectados por "ossos" virtuais. Permite animar personagens de forma suave via software, economizando muito tempo e memória gráfica.</li>
+                    <li><strong>Efeito Parallax:</strong> Técnica essencial para dar profundidade em jogos desenhados à mão. Consiste em organizar os cenários em múltiplas camadas (layers) que se movem em velocidades diferentes conforme a câmera avança, criando uma poderosa ilusão de 3D.</li>
+                </ul>
+            </div>
+
+            <div class="gallery-title">Jogos Marcantes de Referência</div>
+            <div class="game-gallery">
+                <div class="game-card">
+                    <div class="game-thumb thumb-hd-1"></div>
+                    <div class="game-info">
+                        <h4>Cuphead</h4>
+                        <p>A maior homenagem da indústria à animação dos anos 1930 (Rubber hose). Todo o jogo foi animado no papel com tinta e acetato, escaneado e depois programado digitalmente.</p>
+                    </div>
+                </div>
+                <div class="game-card">
+                    <div class="game-thumb thumb-hd-2"></div>
+                    <div class="game-info">
+                        <h4>Hollow Knight</h4>
+                        <p>Utiliza artes digitais de altíssima resolução, camadas extensas de Parallax e efeitos modernos de iluminação sobre sprites 2D estáticos para gerar uma atmosfera sombria e imersiva.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cel-shading">
+            <h2>2. Cel-Shading (Toon Shading / NPR)</h2>
+            <p class="intro-text">O Cel-Shading, também conhecido como Toon Shading, é uma técnica de renderização Não-Fotorrealista (NPR). O objetivo é pegar modelos matemáticos em 3D e processá-los para que pareçam desenhos bidimensionais, histórias em quadrinhos ou animes, "enganando" os olhos do jogador.</p>
+            
+            <div class="theory-block">
+                <h3>Fundamentação Teórica e Manipulação da Luz</h3>
+                <p>A mágica do Cel-Shading acontece na etapa do <em>Shader</em> (o programa responsável por dizer à placa de vídeo como calcular a luz de um material). Em vez de permitir que a luz crie gradientes suaves em uma superfície 3D, o Shader quebra a matemática da luz em "bandas" de cores sólidas.</p>
+                <ul>
+                    <li><strong>Quantização da Luz (Banded Lighting):</strong> O algoritmo de sombreamento pega o valor contínuo da iluminação e o arredonda. Onde haveria um degradê de 100 tons de vermelho, o Cel-Shading reduz para apenas dois ou três tons sólidos (luz forte, tom médio, sombra dura).</li>
+                    <li><strong>Detecção de Borda (Outline / Edge Detection):</strong> Para simular os traços de caneta ou nanquim, o motor gráfico precisa calcular o contorno (Silhouette) da malha 3D. Isso costuma ser feito invertendo a normal da malha original e expandindo-a levemente pintada de preto.</li>
+                    <li><strong>Expressão vs Realismo:</strong> Essa técnica permite que expressões faciais exageradas funcionem no 3D sem cair no "Uncanny Valley" (o vale da estranheza), pois nosso cérebro aceita a estética como uma linguagem de ilustração.</li>
+                </ul>
+            </div>
+
+            <div class="gallery-title">Jogos Marcantes de Referência</div>
+            <div class="game-gallery">
+                <div class="game-card">
+                    <div class="game-thumb thumb-cs-1"></div>
+                    <div class="game-info">
+                        <h4>Hi-Fi Rush</h4>
+                        <p>O ápice técnico contemporâneo do Toon Shading. Consegue transitar entre cutscenes de estilo anime e gameplay perfeitamente focado em cores vibrantes, bordas nítidas e sombras totalmente chapadas.</p>
+                    </div>
+                </div>
+                <div class="game-card">
+                    <div class="game-thumb thumb-cs-2"></div>
+                    <div class="game-info">
+                        <h4>The Legend of Zelda: Breath of the Wild</h4>
+                        <p>Utiliza um shader híbrido que mistura física de luz realista (como clima e sol) com a renderização pictórica em blocos de aquarela, criando um mundo expansivo que parece uma pintura viva.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pbr">
+            <h2>3. Fotorrealismo e PBR (Renderização Baseada em Física)</h2>
+            <p class="intro-text">O PBR (Physically Based Rendering) é o padrão ouro absoluto da indústria contemporânea (Jogos AAA, Cinema, Efeitos Especiais). É uma abordagem científica que substitui o "olhômetro" dos artistas por equações que simulam rigorosamente como os fótons de luz se comportam no mundo real ao interagir com diferentes matérias.</p>
+            
+            <div class="theory-block">
+                <h3>Fundamentação Teórica e Comportamento dos Materiais</h3>
+                <p>No passado, para fazer algo parecer de metal, o artista pintava reflexos brilhantes direto na textura da imagem. No PBR, o artista cria o "material puro" e deixa que o motor gráfico (Engine) calcule a luz em tempo real, baseando-se nas leis da termodinâmica óptica.</p>
+                <ul>
+                    <li><strong>Albedo (Base Color):</strong> A cor bruta e plana do objeto, totalmente livre de luz ou sombras cozidas (baked) na textura.</li>
+                    <li><strong>Rugosidade (Roughness / Glossiness):</strong> Um mapa em tons de cinza que define as micro-imperfeições da superfície. Uma superfície lisa (como vidro) reflete a luz com foco perfeito; uma superfície rugosa (como asfalto) espalha a luz, tornando o reflexo embaçado.</li>
+                    <li><strong>Metalicidade (Metallic):</strong> Define se o material é um Dielétrico (plástico, madeira, pele) ou um Condutor/Metal (ferro, ouro). Metais refletem luz de maneira completamente diferente de não-metais, alterando a cor do reflexo de acordo com o próprio albedo.</li>
+                    <li><strong>Normal Map e Displacement:</strong> Texturas matemáticas azuis e roxas que "enganam" a luz, fazendo uma superfície plana parecer conter ranhuras, poros ou tijolos tridimensionais, sem adicionar nenhum polígono real ao modelo.</li>
+                </ul>
+            </div>
+
+            <div class="gallery-title">Jogos Marcantes de Referência</div>
+            <div class="game-gallery">
+                <div class="game-card">
+                    <div class="game-thumb thumb-pbr-1"></div>
+                    <div class="game-info">
+                        <h4>Cyberpunk 2077</h4>
+                        <p>O teste de estresse do PBR moderno. Com uso agressivo de Ray Tracing, simula o rebatimento de luzes neon coloridas sobre milhares de materiais diferentes, desde poças de água e metais cromados até couro e asfalto sujo.</p>
+                    </div>
+                </div>
+                <div class="game-card">
+                    <div class="game-thumb thumb-pbr-2"></div>
+                    <div class="game-info">
+                        <h4>Red Dead Redemption 2</h4>
+                        <p>Aplica os princípios do PBR na simulação da natureza. Utiliza materiais reativos para simular lama úmida que seca ao sol, neve que refrata a luz e a subsuperfície de peles humanas e tecidos de época sob iluminação global.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        Material de Apoio Didático • Desenvolvido para a UC de Fundamentos do Design de Elementos Gráficos de Jogos Digitais.
+    </footer>
+
+</body>
+</html>
